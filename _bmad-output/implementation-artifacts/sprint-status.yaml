@@ -1,0 +1,196 @@
+# generated: 2026-04-30
+# last_updated: 2026-04-30
+# project: nutri-lens
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - Developer typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+#
+# VERSION BOUNDARIES:
+# ===================
+# V1  — Fully functional app: auth, capture, logging, dashboard, subscription, observability
+# V1.5 — Enhancements: meal photo estimation, OCR→OpenFoodFacts contribution, home screen widget
+# V2  — Professional features: nutritionist accounts, patient data sharing, E2EE, web dashboard
+# V3+ — Advanced: full data export, long-term analytics
+
+generated: 2026-04-30
+last_updated: 2026-05-04
+project: nutri-lens
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+  # ════════════════════════════════════════════════════════════════════════════
+  # V1 — Core Product (Fully Functional App)
+  # Goal: User can register, capture products, log consumption, track goals,
+  #       subscribe, and the system is fully monitored. Zero broken flows.
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ─── Epic 1: Authentication & Onboarding ───────────────────────────────────
+  # Foundation: monorepo, Supabase schema, shared types, auth, onboarding, LGPD
+  epic-1: in-progress
+  1-1-turborepo-monorepo-initialization: ready-for-dev
+  1-2-expo-mobile-app-scaffold: ready-for-dev
+  1-3-nestjs-api-scaffold: ready-for-dev
+  1-4-supabase-schema-and-rls-policies: ready-for-dev
+  1-5-shared-types-package: ready-for-dev
+  1-6-email-and-oauth-authentication: ready-for-dev
+  1-7-onboarding-profile-and-goals-setup: ready-for-dev
+  1-8-lgpd-consent-and-privacy: ready-for-dev
+  1-9-biometric-authentication: ready-for-dev
+  1-10-dashboard-goals-display-configuration: ready-for-dev
+  epic-1-retrospective: optional
+
+  # ─── Epic 2: Product Discovery & Capture ───────────────────────────────────
+  # BullMQ infrastructure, NFC-e import, OCR, EAN lookup, manual entry, library
+  epic-2: in-progress
+  2-1-bullmq-job-infrastructure-and-reliability: ready-for-dev
+  2-2-nfce-async-import-sefaz-sc: ready-for-dev
+  2-3-product-label-ocr: ready-for-dev
+  2-4-openfoodfacts-ean-lookup: ready-for-dev
+  2-5-manual-product-entry: ready-for-dev
+  2-6-product-library-search-and-confidence-badge: ready-for-dev
+  2-7-sefaz-health-check-and-monitoring: ready-for-dev
+  epic-2-retrospective: optional
+
+  # ─── Epic 3: Daily Consumption Tracking ────────────────────────────────────
+  # Logging, quick log, dashboard summary, empathetic alerts, history
+  epic-3: in-progress
+  3-1-log-consumption-from-library: ready-for-dev
+  3-2-log-generic-food-and-recipe: ready-for-dev
+  3-3-quick-log: ready-for-dev
+  3-4-dashboard-summary: ready-for-dev
+  3-5-edit-delete-and-historical-logging: ready-for-dev
+  epic-3-retrospective: optional
+
+  # ─── Epic 4: Recipes & Basic Analytics ─────────────────────────────────────
+  # Composite recipe builder, macro aggregation, basic daily analytics
+  # Note: Home screen widget moved to V1.5 (requires stable app first)
+  epic-4: in-progress
+  4-1-composite-recipe-builder: ready-for-dev
+  4-2-basic-analytics-daily-view: ready-for-dev
+  epic-4-retrospective: optional
+
+  # ─── Epic 5: Notifications & Subscription ──────────────────────────────────
+  # Push notifications, Stripe + PIX subscription, 7-day trial, freemium
+  epic-5: in-progress
+  5-1-push-notifications: ready-for-dev
+  5-2-stripe-and-pix-subscription: ready-for-dev
+  epic-5-retrospective: optional
+
+  # ─── Epic 6: Monitoring & Observability ────────────────────────────────────
+  # Sentry, GCP structured logs, SEFAZ health check, Supabase storage alerts
+  epic-6: in-progress
+  6-1-sentry-and-structured-logging: ready-for-dev
+  6-2-storage-monitoring-and-escalated-alerts: ready-for-dev
+  epic-6-retrospective: optional
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # V1.5 — Enhancements (after V1 is stable and in production)
+  # Goal: Power-user features and data quality improvements
+  # FR Coverage: FR19, FR73 + home screen widget (FR40)
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ─── Epic 7: Meal Photo Estimation & OCR Contribution ──────────────────────
+  # FR19: Meal photo macro estimation (always shown as "estimate")
+  # FR73: Verified OCR results auto-contributed back to OpenFoodFacts
+  # NFR-I3: OCR contribution API after concordance threshold
+  epic-7: in-progress
+  7-1-meal-photo-macro-estimation: ready-for-dev
+  7-2-ocr-to-openfoodfacts-contribution: ready-for-dev
+  epic-7-retrospective: optional
+
+  # ─── Epic 8: Home Screen Widget ────────────────────────────────────────────
+  # FR40: iOS WidgetKit + Android App Widget showing daily macro progress
+  # Separated from Epic 4 — requires stable logging + dashboard first
+  epic-8: in-progress
+  8-1-ios-widgetkit-home-screen-widget: ready-for-dev
+  8-2-android-app-widget: ready-for-dev
+  epic-8-retrospective: optional
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # V2 — Professional Features (separate release cycle)
+  # Goal: Nutritionist accounts, patient data sharing, E2EE, web dashboard
+  # FR Coverage: FR53–FR62
+  # NFR Coverage: NFR-S3, NFR-S5, NFR-S8, NFR-I2
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ─── Epic 9: Nutritionist Accounts & CFN Validation ────────────────────────
+  # FR53: Professional account creation with CFN/CRN API validation
+  # FR54: Periodic CRN re-validation
+  # NFR-I2: CFN API circuit breaker + 30-day cache
+  epic-9: in-progress
+  9-1-nutritionist-account-creation-and-cfn-validation: ready-for-dev
+  9-2-periodic-crn-revalidation: ready-for-dev
+  epic-9-retrospective: optional
+
+  # ─── Epic 10: Patient Data Sharing & Consent ───────────────────────────────
+  # FR55: Nutritionist sets personalized goals per patient
+  # FR56: Patient grants explicit consent to share data
+  # FR57: Patient revokes nutritionist access (immediate effect)
+  # FR58: Patient views nutritionist access log
+  # NFR-S3: E2EE — data stored as ciphertext, decryption client-only
+  # NFR-S5: Biometric-gated decryption for nutritionist
+  # NFR-S8: Immutable audit logs visible to patient
+  epic-10: in-progress
+  10-1-patient-consent-and-data-sharing: ready-for-dev
+  10-2-nutritionist-goal-configuration-per-patient: ready-for-dev
+  10-3-patient-access-revocation-and-audit-log: ready-for-dev
+  10-4-e2ee-client-side-encryption: ready-for-dev
+  epic-10-retrospective: optional
+
+  # ─── Epic 11: Nutritionist Web Dashboard ───────────────────────────────────
+  # FR59: Web dashboard — patients ranked by attention needed
+  # FR60: Patient adherence indicator (days logged / total)
+  # FR61: In-app logging reminder sent to patient
+  # FR62: Biometric-gated patient data decryption
+  # apps/web (Next.js) — new app in monorepo
+  epic-11: in-progress
+  11-1-nextjs-web-app-scaffold: ready-for-dev
+  11-2-patient-list-and-attention-ranking: ready-for-dev
+  11-3-patient-adherence-indicators: ready-for-dev
+  11-4-in-app-patient-logging-reminder: ready-for-dev
+  11-5-biometric-gated-data-decryption: ready-for-dev
+  epic-11-retrospective: optional
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # V3+ — Long-term Roadmap
+  # Goal: Advanced data portability and extended analytics
+  # FR Coverage: FR52
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ─── Epic 12: Full Data Export ─────────────────────────────────────────────
+  # FR52: Paid plan user can export full data history
+  # Format: CSV + JSON, all consumption logs + recipes + product library
+  epic-12: in-progress
+  12-1-full-data-export-csv-and-json: ready-for-dev
+  epic-12-retrospective: optional
