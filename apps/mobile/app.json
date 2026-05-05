@@ -1,0 +1,26 @@
+{
+  "expo": {
+    "name": "nutri-lens",
+    "slug": "nutri-lens",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android"],
+    "icon": "./assets/icon.png",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0a"
+    },
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "dev.inovacode.nutrilens"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0a0a0a"
+      },
+      "package": "dev.inovacode.nutrilens"
+    },
+    "scheme": "nutri-lens",
+    "newArchEnabled": true
+  }
+}
