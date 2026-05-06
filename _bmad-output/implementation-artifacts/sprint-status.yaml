@@ -60,7 +60,7 @@ development_status:
   epic-1: in-progress
   1-1-turborepo-monorepo-initialization: done
   1-2-expo-mobile-app-scaffold: done
-  1-3-nestjs-api-scaffold: ready-for-dev
+  1-3-nestjs-api-scaffold: done
   1-4-supabase-schema-and-rls-policies: ready-for-dev
   1-5-shared-types-package: ready-for-dev
   1-6-email-and-oauth-authentication: ready-for-dev
@@ -194,3 +194,4 @@ development_status:
   epic-12: in-progress
   12-1-full-data-export-csv-and-json: ready-for-dev
   epic-12-retrospective: optional
+l

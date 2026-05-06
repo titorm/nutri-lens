@@ -8,3 +8,6 @@
 - Race condition em `turbo dev` — shared pode não ter emitido dist antes da API iniciar na primeira inicialização fria. Mitigado pelo watch mode em uso normal.
 - `NUTRI_LENS_VERSION` em `packages/shared/src/index.ts` duplica a versão do package.json — pode divergir silenciosamente em bumps de versão.
 - `packages/shared` sem script `lint` — Turbo silenciosamente pula. Adicionar ao configurar tooling de linting.
+
+## Deferred from: code review of 1-3-nestjs-api-scaffold.md (2026-05-06)
+- Interceptor de Logging [apps/api/src/common/interceptors/logging.interceptor.ts]: O interceptor atual é apenas um passthrough. A implementação completa do logging estruturado está planejada para a Story 6.1.

@@ -1,5 +1,6 @@
 import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
+import { ConfigModule } from '@nestjs/config';
+import { HealthModule } from './health/health.module';
 import { AuthModule } from './auth/auth.module';
 import { ReceiptsModule } from './receipts/receipts.module';
 import { OcrModule } from './ocr/ocr.module';
@@ -9,6 +10,8 @@ import { RecipesModule } from './recipes/recipes.module';
 
 @Module({
   imports: [
+    ConfigModule.forRoot({ isGlobal: true }),
+    HealthModule,
     AuthModule,
     ReceiptsModule,
     OcrModule,
@@ -16,6 +19,5 @@ import { RecipesModule } from './recipes/recipes.module';
     ConsumptionModule,
     RecipesModule,
   ],
-  controllers: [AppController],
 })
 export class AppModule {}
