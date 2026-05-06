@@ -5,11 +5,18 @@
     "noImplicitAny": true,
     "strictNullChecks": true,
     "paths": {
+      "@/*": ["./*"],
       "@nutri-lens/shared": ["../../packages/shared/src/index"]
     }
   },
   "references": [
     { "path": "../../packages/shared" }
   ],
-  "include": ["**/*.ts", "**/*.tsx", ".expo/types/**/*.ts", "expo-env.d.ts"]
+  "include": [
+    "**/*.ts",
+    "**/*.tsx",
+    ".expo/types/**/*.ts",
+    "expo-env.d.ts",
+    "nativewind-env.d.ts"
+  ]
 }
