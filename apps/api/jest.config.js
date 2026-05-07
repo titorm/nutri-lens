@@ -11,5 +11,6 @@ module.exports = {
   testEnvironment: 'node',
   moduleNameMapper: {
     '^@nutri-lens/shared$': '<rootDir>/../../packages/shared/src/index',
+    '^@nutri-lens/shared/(.*)$': '<rootDir>/../../packages/shared/src/$1',
   },
 };

@@ -7,7 +7,8 @@
     "rootDir": "./src",
     "noEmit": false,
     "paths": {
-      "@nutri-lens/shared": ["../../packages/shared/src/index"]
+      "@nutri-lens/shared": ["../../packages/shared/src/index"],
+      "@nutri-lens/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "references": [

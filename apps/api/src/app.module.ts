@@ -7,6 +7,7 @@ import { OcrModule } from './ocr/ocr.module';
 import { ProductsModule } from './products/products.module';
 import { ConsumptionModule } from './consumption/consumption.module';
 import { RecipesModule } from './recipes/recipes.module';
+import { SupabaseService } from './common/supabase/supabase.service';
 
 @Module({
   imports: [
@@ -19,5 +20,7 @@ import { RecipesModule } from './recipes/recipes.module';
     ConsumptionModule,
     RecipesModule,
   ],
+  providers: [SupabaseService],
+  exports: [SupabaseService],
 })
 export class AppModule {}

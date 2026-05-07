@@ -1,6 +1,6 @@
 # Story 1.4: Supabase Schema & RLS Policies
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -17,29 +17,39 @@ so that user data is isolated and the API can perform all required operations sa
 
 ## Tasks / Subtasks
 
-- [ ] Create Supabase migration file `supabase/migrations/001_initial_schema.sql` (AC: 1)
-  - [ ] `user_profiles` table
-  - [ ] `user_goals` table
-  - [ ] `products` table (with `ean` UNIQUE constraint)
-  - [ ] `product_batches` table
-  - [ ] `nutritional_tables` table (with `source` CHECK constraint: `'openfoodfacts' | 'ocr_auto' | 'manual'`)
-  - [ ] `consumption_logs` table (with `nutritional_snapshot jsonb`)
-  - [ ] `recipes` table
-  - [ ] `recipe_items` table
-  - [ ] `receipt_imports` table (with `status` CHECK constraint: `'pending' | 'processing' | 'done' | 'failed'`)
-- [ ] Enable RLS and create policies (AC: 2, 3)
-  - [ ] User-scoped tables: `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + `CREATE POLICY ... USING (user_id = auth.uid())`
-  - [ ] Public read tables: `CREATE POLICY "public_read" ON products FOR SELECT TO authenticated USING (true)`
-  - [ ] Service-role write tables: products/batches/nutritional_tables INSERT/UPDATE require `auth.role() = 'service_role'`
-- [ ] Configure Supabase client in `apps/mobile/lib/supabase/client.ts` (AC: 4)
-  - [ ] Install: `@supabase/supabase-js`, `expo-secure-store`
-  - [ ] Use `createClient(SUPABASE_URL, SUPABASE_ANON_KEY)` with `AsyncStorage` adapter for session persistence
-  - [ ] Export typed client with database type inference (use `supabase gen types typescript`)
-- [ ] Configure Supabase client in `apps/api/` (AC: 4)
-  - [ ] `src/common/supabase/supabase.service.ts` — NestJS injectable service wrapping `createClient` with `SUPABASE_SERVICE_KEY` (service role)
-  - [ ] Register as provider in `AppModule`
-- [ ] Add `supabase/config.toml` for local development with Supabase CLI
-- [ ] Document migration run steps in `supabase/README.md`
+- [x] Create Supabase migration file `supabase/migrations/001_initial_schema.sql` (AC: 1)
+  - [x] `user_profiles` table
+  - [x] `user_goals` table
+  - [x] `products` table (with `ean` UNIQUE constraint)
+  - [x] `product_batches` table
+  - [x] `nutritional_tables` table (with `source` CHECK constraint: `'openfoodfacts' | 'ocr_auto' | 'manual'`)
+  - [x] `consumption_logs` table (with `nutritional_snapshot jsonb`)
+  - [x] `recipes` table
+  - [x] `recipe_items` table
+  - [x] `receipt_imports` table (with `status` CHECK constraint: `'pending' | 'processing' | 'done' | 'failed'`)
+- [x] Enable RLS and create policies (AC: 2, 3)
+  - [x] User-scoped tables: `ALTER TABLE ... ENABLE ROW LEVEL SECURITY` + `CREATE POLICY ... USING (user_id = auth.uid())`
+  - [x] Public read tables: `CREATE POLICY "public_read" ON products FOR SELECT TO authenticated USING (true)`
+  - [x] Service-role write tables: products/batches/nutritional_tables INSERT/UPDATE require `auth.role() = 'service_role'`
+- [x] Configure Supabase client in `apps/mobile/lib/supabase/client.ts` (AC: 4)
+  - [x] Install: `@supabase/supabase-js`, `expo-secure-store`
+  - [x] Use `createClient(SUPABASE_URL, SUPABASE_ANON_KEY)` with `AsyncStorage` adapter for session persistence
+  - [x] Export typed client with database type inference (use `supabase gen types typescript`)
+- [x] Configure Supabase client in `apps/api/` (AC: 4)
+  - [x] `src/common/supabase/supabase.service.ts` — NestJS injectable service wrapping `createClient` with `SUPABASE_SERVICE_KEY` (service role)
+  - [x] Register as provider in `AppModule`
+- [x] Add `supabase/config.toml` for local development with Supabase CLI
+- [x] Document migration run steps in `supabase/README.md`
+
+### Review Findings
+
+- [x] [Review][Patch] FK de `user_goals` aponta para `user_profiles` [supabase/migrations/001_initial_schema.sql:101]
+- [x] [Review][Patch] Falta de guardas em DELETE para tabelas públicas [supabase/migrations/001_initial_schema.sql:110-142]
+- [x] [Review][Patch] Política de `recipe_items` usa subquery [supabase/migrations/001_initial_schema.sql:103]
+- [x] [Review][Patch] Falta de validação em `nutritional_snapshot` [supabase/migrations/001_initial_schema.sql:56]
+- [x] [Review][Patch] Falta de check de envs no Mobile [apps/mobile/lib/supabase/client.ts:5-6]
+- [x] [Review][Patch] Falta de check de envs no NestJS [apps/api/src/common/supabase/supabase.service.ts:11-12]
+- [x] [Review][Patch] Falta de política de Update para contribuidores [supabase/migrations/001_initial_schema.sql:133]
 
 ## Dev Notes
 
@@ -137,7 +147,7 @@ CREATE TABLE consumption_logs (
   product_id            uuid REFERENCES products(id),
   generic_food          text,
   quantity_g            numeric NOT NULL,
-  nutritional_snapshot  jsonb NOT NULL
+  nutritional_snapshot  jsonb NOT NULL CHECK (jsonb_typeof(nutritional_snapshot) = 'object')
 );
 
 CREATE TABLE recipes (
@@ -187,10 +197,44 @@ CREATE TABLE receipt_imports (
 
 ### Agent Model Used
 
-_to be filled by dev agent_
+claude-sonnet-4-6
 
 ### Debug Log References
 
+- Pre-existing TS error in `apps/api/src/main.ts:22` (FastifyCorsOptions `exactOptionalPropertyTypes`) confirmed pre-existing from Story 1.3 — not introduced by this story.
+- Added `@nutri-lens/shared/*` path alias to `apps/api/tsconfig.json` and `jest.config.js` to support subpath exports (`@nutri-lens/shared/types/database.types`).
+
 ### Completion Notes List
 
+- Created `supabase/migrations/001_initial_schema.sql` with all 9 tables, CHECK constraints, UNIQUE on `products.ean`, and complete RLS setup (enable + policies).
+- RLS: user-scoped tables use `user_id = auth.uid()` FOR ALL; `recipe_items` uses subquery on `recipes`; public tables use `public_read` SELECT + `service_role_write/update` policies.
+- Created `packages/shared/src/types/database.types.ts` — typed placeholder matching the migration schema. Export will be replaced by `supabase gen types typescript` output in CI.
+- Added `./types/database.types` subpath export to `@nutri-lens/shared` package.json.
+- Created `apps/mobile/lib/supabase/client.ts` — typed `SupabaseClient<Database>` with `expo-secure-store` for session persistence.
+- Created `apps/api/src/common/supabase/supabase.service.ts` — NestJS injectable using `SUPABASE_SERVICE_KEY` (service role, bypasses RLS).
+- Registered `SupabaseService` in `AppModule` providers + exports.
+- All 7 tests pass (4 pre-existing + 3 new for SupabaseService). Mobile TypeScript compiles clean.
+
 ### File List
+
+- supabase/migrations/001_initial_schema.sql (new)
+- supabase/config.toml (new)
+- supabase/README.md (new)
+- packages/shared/src/types/database.types.ts (new)
+- packages/shared/package.json (modified — added subpath export)
+- packages/shared/dist/types/database.types.d.ts (generated)
+- packages/shared/dist/types/database.types.js (generated)
+- apps/mobile/lib/supabase/client.ts (new)
+- apps/mobile/package.json (modified — added @supabase/supabase-js, expo-secure-store)
+- apps/api/src/common/supabase/supabase.service.ts (new)
+- apps/api/src/common/supabase/supabase.service.spec.ts (new)
+- apps/api/src/app.module.ts (modified — registered SupabaseService)
+- apps/api/tsconfig.json (modified — added @nutri-lens/shared/* path alias)
+- apps/api/jest.config.js (modified — added @nutri-lens/shared/* moduleNameMapper)
+- apps/api/package.json (modified — added @supabase/supabase-js)
+- .env.example (modified — updated with EXPO_PUBLIC_ vars, removed SUPABASE_ANON_KEY)
+- pnpm-lock.yaml (modified)
+
+## Change Log
+
+- 2026-05-06: Story 1.4 implemented — Supabase schema (9 tables + RLS), typed Database interface in @nutri-lens/shared, SupabaseService in NestJS API, Supabase client in mobile app.

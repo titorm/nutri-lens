@@ -8,6 +8,10 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./types/database.types": {
+      "types": "./dist/types/database.types.d.ts",
+      "default": "./dist/types/database.types.js"
     }
   },
   "scripts": {

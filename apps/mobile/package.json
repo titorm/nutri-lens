@@ -26,11 +26,13 @@
   },
   "dependencies": {
     "@nutri-lens/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.105.3",
     "expo": "~53.0.0",
     "expo-blur": "~14.0.0",
     "expo-constants": "~17.0.0",
     "expo-linking": "~7.0.0",
     "expo-router": "~4.0.0",
+    "expo-secure-store": "^55.0.13",
     "nativewind": "^4.2.3",
     "react": "18.3.1",
     "react-native": "0.79.1",
