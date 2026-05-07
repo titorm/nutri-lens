@@ -1,33 +1,60 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { useSegments, useRouter, Stack } from 'expo-router';
 import '../global.css';
+import { AuthProvider, useAuth } from '@/lib/supabase/auth-context';
+import { checkUserProfileExists } from '@/lib/supabase/auth';
 
-// Auth guard stub — replaced in Story 1.6 with real Supabase session check
-function useAuthGuard() {
+function AuthGuard() {
+  const { session } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  const [isReady, setIsReady] = useState(false);
+  const [profileChecked, setProfileChecked] = useState(false);
+  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
 
   useEffect(() => {
-    setIsReady(true);
-  }, []);
+    async function checkProfile() {
+      if (session?.user) {
+        const exists = await checkUserProfileExists(session.user.id);
+        queueMicrotask(() => {
+          setHasProfile(exists);
+          setProfileChecked(true);
+        });
+      } else {
+        queueMicrotask(() => {
+          setHasProfile(false);
+          setProfileChecked(true);
+        });
+      }
+    }
+    void checkProfile();
+  }, [session]);
 
   useEffect(() => {
-    if (!isReady || !segments) return;
+    if (!profileChecked) return;
 
     const isInAuthGroup = segments[0] === '(auth)';
-    // Stub: always treat user as unauthenticated for now
-    const isAuthenticated = false;
+    const isAuthenticated = session !== null;
 
     if (!isAuthenticated && !isInAuthGroup) {
       router.replace('/(auth)/sign-in');
-    } else if (isAuthenticated && isInAuthGroup) {
-      router.replace('/(app)');
+    } else if (isAuthenticated) {
+      if (hasProfile === false && segments[0] !== '(app)' && segments[1] !== 'onboarding') {
+        router.replace('/(app)/onboarding');
+      } else if (hasProfile === true && isInAuthGroup) {
+        router.replace('/(app)/');
+      }
     }
-  }, [segments, router, isReady]);
+  }, [session, segments, router, profileChecked, hasProfile]);
+
+  return null;
 }
 
 export default function RootLayout() {
-  useAuthGuard();
-  return <Stack screenOptions={{ headerShown: false }} />;
+  return (
+    <AuthProvider>
+      <AuthGuard />
+      <Stack screenOptions={{ headerShown: false }} />
+    </AuthProvider>
+  );
 }

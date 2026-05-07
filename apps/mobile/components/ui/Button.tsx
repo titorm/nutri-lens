@@ -8,12 +8,13 @@ type ButtonProps = {
   variant?: ButtonVariant;
   onPress?: PressableProps['onPress'];
   disabled?: boolean;
+  testID?: string;
 };
 
-export function Button({ label, variant = 'primary', onPress, disabled = false }: ButtonProps) {
+export function Button({ label, variant = 'primary', onPress, disabled = false, testID }: ButtonProps) {
   const [isPressing, setIsPressing] = useState(false);
 
-  const handlePress = (e: any) => {
+  const handlePress: PressableProps['onPress'] = (e) => {
     if (disabled || isPressing) return;
     
     setIsPressing(true);
@@ -31,6 +32,7 @@ export function Button({ label, variant = 'primary', onPress, disabled = false }
 
   return (
     <Pressable
+      testID={testID}
       className={`${baseClasses} ${variantClasses} ${(disabled || isPressing) ? 'opacity-50' : ''}`}
       onPress={handlePress}
       disabled={disabled || isPressing}
