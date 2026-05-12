@@ -1,5 +1,11 @@
 # Deferred Work
 
+## Deferred from: code review of 1-8-lgpd-consent-privacy (2026-05-12)
+
+- `nutritional_tables.contributed_by` FK para `auth.users` sem `ON DELETE SET NULL` — linha permanece com referência dangling após deleção da conta. Adicionar `ON DELETE SET NULL` na migration que cria a coluna.
+- `consentVersion` hardcoded em 3 lugares (mobile, SQL DEFAULT, privacy-policy header) sem fonte única de verdade — aceitável para v1, mas ao incrementar versão é necessário atualizar os 3 pontos sincronizados.
+- Token Supabase pode estar expirado ao pressionar "Concordo" em dispositivos lentos — erro genérico exibido em vez de prompt de re-autenticação. Risco baixo na prática; endereçar com `supabase.auth.getSession()` antes do fetch em futura iteração.
+
 ## Deferred from: code review of 1-1-monorepo-initialization (2026-05-05)
 
 - `assets/icon.png` e diretório `assets/` inexistentes em `apps/mobile/app.json` — esperado em scaffold placeholder, resolver antes do primeiro build EAS.

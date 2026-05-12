@@ -3,12 +3,25 @@ import { UsersService } from './users.service';
 import { SupabaseService } from '../common/supabase/supabase.service';
 import { ConflictException, InternalServerErrorException } from '@nestjs/common';
 import type { CreateProfileDto } from './dto/create-profile.dto';
+import { ConfigService } from '@nestjs/config';
 
 const mockRpc = jest.fn();
+const mockFrom = jest.fn();
+const mockUpdate = jest.fn();
+const mockEq = jest.fn();
+const mockIs = jest.fn();
+const mockSelect = jest.fn();
+const mockSingle = jest.fn();
 
 const mockSupabase = {
   client: {
     rpc: mockRpc,
+    from: mockFrom,
+    auth: {
+      admin: {
+        deleteUser: jest.fn(),
+      },
+    },
   },
 };
 
@@ -18,10 +31,19 @@ describe('UsersService', () => {
   beforeEach(async () => {
     jest.clearAllMocks();
 
+    // Default chain: from().update().eq().is().select() → { data: [{ id: 'user-id' }], error: null }
+    mockSelect.mockResolvedValue({ data: [{ id: 'user-id' }], error: null });
+    mockIs.mockReturnValue({ select: mockSelect });
+    mockEq.mockReturnValue({ is: mockIs });
+    mockUpdate.mockReturnValue({ eq: mockEq });
+    // from() returns different chains based on context; default is update chain
+    mockFrom.mockReturnValue({ update: mockUpdate, select: mockSelect });
+
     const module: TestingModule = await Test.createTestingModule({
       providers: [
         UsersService,
         { provide: SupabaseService, useValue: mockSupabase },
+        { provide: ConfigService, useValue: { get: jest.fn().mockReturnValue('service-role-key') } },
       ],
     }).compile();
 
@@ -121,5 +143,108 @@ describe('UsersService', () => {
       p_daily_sodium_mg: 2300,
       p_daily_fiber_g: 30,
     }));
+  });
+
+  describe('recordConsent', () => {
+    it('updates consent_granted_at and consent_version only when not previously set', async () => {
+      await service.recordConsent('user-id', 'v1.0-2026');
+
+      expect(mockFrom).toHaveBeenCalledWith('user_profiles');
+      expect(mockUpdate).toHaveBeenCalledWith(
+        expect.objectContaining({ consent_version: 'v1.0-2026' }),
+      );
+      expect(mockEq).toHaveBeenCalledWith('id', 'user-id');
+      expect(mockIs).toHaveBeenCalledWith('consent_granted_at', null);
+    });
+
+    it('returns ok when consent was already recorded (idempotent)', async () => {
+      // update returns 0 rows (consent_granted_at already set) — re-query finds existing profile
+      mockSelect.mockResolvedValueOnce({ data: [], error: null });
+      // Second from() call for re-query: from().select().eq().single()
+      mockSingle.mockResolvedValue({ data: { id: 'user-id', consent_granted_at: '2026-05-11' }, error: null });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom
+        .mockReturnValueOnce({ update: mockUpdate })
+        .mockReturnValueOnce({ select: mockSelect2 });
+
+      const result = await service.recordConsent('user-id', 'v1.0-2026');
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('throws InternalServerErrorException when profile does not exist', async () => {
+      mockSelect.mockResolvedValueOnce({ data: [], error: null });
+      mockSingle.mockResolvedValue({ data: null, error: null });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom
+        .mockReturnValueOnce({ update: mockUpdate })
+        .mockReturnValueOnce({ select: mockSelect2 });
+
+      await expect(service.recordConsent('user-id', 'v1.0-2026')).rejects.toThrow(
+        InternalServerErrorException,
+      );
+    });
+
+    it('throws InternalServerErrorException on DB error', async () => {
+      mockSelect.mockResolvedValueOnce({ data: null, error: { message: 'db error' } });
+
+      await expect(service.recordConsent('user-id', 'v1.0-2026')).rejects.toThrow(
+        InternalServerErrorException,
+      );
+    });
+  });
+
+  describe('recordConsentRefusal', () => {
+    it('updates consent_refused_at on user_profiles', async () => {
+      // Chain: from().update().eq() → resolved directly (no .is() / .select())
+      const mockEqDirect = jest.fn().mockResolvedValue({ error: null });
+      const mockUpdateDirect = jest.fn().mockReturnValue({ eq: mockEqDirect });
+      mockFrom.mockReturnValueOnce({ update: mockUpdateDirect });
+
+      const result = await service.recordConsentRefusal('user-id');
+
+      expect(mockFrom).toHaveBeenCalledWith('user_profiles');
+      expect(mockUpdateDirect).toHaveBeenCalledWith(
+        expect.objectContaining({ consent_refused_at: expect.any(String) }),
+      );
+      expect(mockEqDirect).toHaveBeenCalledWith('id', 'user-id');
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('throws InternalServerErrorException on DB error', async () => {
+      const mockEqDirect = jest.fn().mockResolvedValue({ error: { message: 'db error' } });
+      const mockUpdateDirect = jest.fn().mockReturnValue({ eq: mockEqDirect });
+      mockFrom.mockReturnValueOnce({ update: mockUpdateDirect });
+
+      await expect(service.recordConsentRefusal('user-id')).rejects.toThrow(
+        InternalServerErrorException,
+      );
+    });
+  });
+
+  describe('deleteAccount', () => {
+    it('calls delete_user_account RPC and then deletes auth user', async () => {
+      mockRpc.mockResolvedValueOnce({ error: null });
+      mockSupabase.client.auth.admin.deleteUser = jest.fn().mockResolvedValue({ error: null });
+
+      await service.deleteAccount('user-id');
+
+      expect(mockRpc).toHaveBeenCalledWith('delete_user_account', { target_user_id: 'user-id' });
+      expect(mockSupabase.client.auth.admin.deleteUser).toHaveBeenCalledWith('user-id');
+    });
+
+    it('throws InternalServerErrorException when RPC fails', async () => {
+      mockRpc.mockResolvedValueOnce({ error: { message: 'rpc error' } });
+
+      await expect(service.deleteAccount('user-id')).rejects.toThrow(InternalServerErrorException);
+    });
+
+    it('throws InternalServerErrorException when auth deletion fails', async () => {
+      mockRpc.mockResolvedValueOnce({ error: null });
+      mockSupabase.client.auth.admin.deleteUser = jest.fn().mockResolvedValue({ error: { message: 'auth error' } });
+
+      await expect(service.deleteAccount('user-id')).rejects.toThrow(InternalServerErrorException);
+    });
   });
 });

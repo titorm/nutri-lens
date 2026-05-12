@@ -297,6 +297,9 @@ export type Database = {
         Row: {
           biological_sex: string | null
           birth_year: number | null
+          consent_granted_at: string | null
+          consent_refused_at: string | null
+          consent_version: string | null
           created_at: string | null
           height_cm: number | null
           id: string
@@ -309,6 +312,9 @@ export type Database = {
         Insert: {
           biological_sex?: string | null
           birth_year?: number | null
+          consent_granted_at?: string | null
+          consent_refused_at?: string | null
+          consent_version?: string | null
           created_at?: string | null
           height_cm?: number | null
           id: string
@@ -321,6 +327,9 @@ export type Database = {
         Update: {
           biological_sex?: string | null
           birth_year?: number | null
+          consent_granted_at?: string | null
+          consent_refused_at?: string | null
+          consent_version?: string | null
           created_at?: string | null
           height_cm?: number | null
           id?: string
@@ -357,6 +366,12 @@ export type Database = {
           profileId: string
           goalsId: string
         }
+      }
+      delete_user_account: {
+        Args: {
+          target_user_id: string
+        }
+        Returns: undefined
       }
     }
     Enums: {
