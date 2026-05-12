@@ -300,6 +300,9 @@ export type Database = {
           created_at: string | null
           height_cm: number | null
           id: string
+          is_minor: boolean | null
+          objective: string | null
+          onboarding_completed_at: string | null
           plan: string | null
           weight_kg: number | null
         }
@@ -309,6 +312,9 @@ export type Database = {
           created_at?: string | null
           height_cm?: number | null
           id: string
+          is_minor?: boolean | null
+          objective?: string | null
+          onboarding_completed_at?: string | null
           plan?: string | null
           weight_kg?: number | null
         }
@@ -318,6 +324,9 @@ export type Database = {
           created_at?: string | null
           height_cm?: number | null
           id?: string
+          is_minor?: boolean | null
+          objective?: string | null
+          onboarding_completed_at?: string | null
           plan?: string | null
           weight_kg?: number | null
         }
@@ -328,7 +337,27 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      create_user_profile: {
+        Args: {
+          p_user_id: string
+          p_weight_kg: number
+          p_height_cm: number
+          p_biological_sex: string
+          p_birth_year: number
+          p_objective: string
+          p_is_minor: boolean
+          p_daily_calories: number
+          p_daily_protein_g: number
+          p_daily_carbs_g: number
+          p_daily_fat_g: number
+          p_daily_sodium_mg?: number | null
+          p_daily_fiber_g?: number | null
+        }
+        Returns: {
+          profileId: string
+          goalsId: string
+        }
+      }
     }
     Enums: {
       [_ in never]: never

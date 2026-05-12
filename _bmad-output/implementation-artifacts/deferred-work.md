@@ -9,5 +9,12 @@
 - `NUTRI_LENS_VERSION` em `packages/shared/src/index.ts` duplica a versão do package.json — pode divergir silenciosamente em bumps de versão.
 - `packages/shared` sem script `lint` — Turbo silenciosamente pula. Adicionar ao configurar tooling de linting.
 
+## Deferred from: code review of 1-7-onboarding-profile-goals (2026-05-11)
+
+- Activity multiplier hardcoded a 1.55 para todos os objetivos — sedentários recebem ~20% mais calorias do que o TDEE real. Coletar nível de atividade em futura iteração do onboarding.
+- `is_minor` calculado uma vez na criação do perfil, nunca reavaliado — usuário que completou 18 anos permanece como menor indefinidamente. Adicionar recalculate em login quando `birth_year` indica maioridade recente.
+- Dados de saúde (peso, altura, sexo biológico) passados via URL params no onboarding — expostos no histórico de navegação. Migrar para contexto/store em refactor futuro.
+- `biological_sex` sem CHECK constraint no banco — adicionar `CHECK (biological_sex IN ('M', 'F'))` na tabela `user_profiles`.
+
 ## Deferred from: code review of 1-3-nestjs-api-scaffold.md (2026-05-06)
 - Interceptor de Logging [apps/api/src/common/interceptors/logging.interceptor.ts]: O interceptor atual é apenas um passthrough. A implementação completa do logging estruturado está planejada para a Story 6.1.

@@ -7,6 +7,7 @@ import { OcrModule } from './ocr/ocr.module';
 import { ProductsModule } from './products/products.module';
 import { ConsumptionModule } from './consumption/consumption.module';
 import { RecipesModule } from './recipes/recipes.module';
+import { UsersModule } from './users/users.module';
 import { SupabaseService } from './common/supabase/supabase.service';
 
 @Module({
@@ -19,6 +20,7 @@ import { SupabaseService } from './common/supabase/supabase.service';
     ProductsModule,
     ConsumptionModule,
     RecipesModule,
+    UsersModule,
   ],
   providers: [SupabaseService],
   exports: [SupabaseService],

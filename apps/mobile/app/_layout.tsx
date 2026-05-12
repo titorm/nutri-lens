@@ -1,51 +1,72 @@
 import { Stack, useRouter, useSegments } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { useSegments, useRouter, Stack } from 'expo-router';
+import { useCallback, useEffect, useState } from 'react';
 import '../global.css';
 import { AuthProvider, useAuth } from '@/lib/supabase/auth-context';
-import { checkUserProfileExists } from '@/lib/supabase/auth';
+import { supabase } from '@/lib/supabase/client';
+
+type OnboardingStatus = 'loading' | 'no-profile' | 'onboarding' | 'complete' | 'unauthenticated';
+
+async function fetchOnboardingStatus(userId: string): Promise<'no-profile' | 'onboarding' | 'complete'> {
+  const { data, error } = await supabase
+    .from('user_profiles')
+    .select('id, onboarding_completed_at')
+    .eq('id', userId)
+    .maybeSingle();
+
+  if (error) throw error;
+  if (!data) return 'no-profile';
+  if (!data.onboarding_completed_at) return 'onboarding';
+  return 'complete';
+}
 
 function AuthGuard() {
   const { session } = useAuth();
   const segments = useSegments();
   const router = useRouter();
-  const [profileChecked, setProfileChecked] = useState(false);
-  const [hasProfile, setHasProfile] = useState<boolean | null>(null);
+  const [status, setStatus] = useState<OnboardingStatus>('loading');
 
-  useEffect(() => {
-    async function checkProfile() {
-      if (session?.user) {
-        const exists = await checkUserProfileExists(session.user.id);
-        queueMicrotask(() => {
-          setHasProfile(exists);
-          setProfileChecked(true);
-        });
-      } else {
-        queueMicrotask(() => {
-          setHasProfile(false);
-          setProfileChecked(true);
-        });
-      }
+  const checkStatus = useCallback(async () => {
+    if (!session?.user) {
+      setStatus('unauthenticated');
+      return;
     }
-    void checkProfile();
+    try {
+      const s = await fetchOnboardingStatus(session.user.id);
+      setStatus(s);
+    } catch {
+      // Network/RLS error: preserve current status to avoid spurious redirects.
+      setStatus((prev) => (prev === 'loading' ? 'unauthenticated' : prev));
+    }
   }, [session]);
 
+  // Re-check whenever session changes (login/logout).
   useEffect(() => {
-    if (!profileChecked) return;
+    void checkStatus();
+  }, [checkStatus]);
 
-    const isInAuthGroup = segments[0] === '(auth)';
-    const isAuthenticated = session !== null;
-
-    if (!isAuthenticated && !isInAuthGroup) {
-      router.replace('/(auth)/sign-in');
-    } else if (isAuthenticated) {
-      if (hasProfile === false && segments[0] !== '(app)' && segments[1] !== 'onboarding') {
-        router.replace('/(app)/onboarding');
-      } else if (hasProfile === true && isInAuthGroup) {
-        router.replace('/(app)/');
-      }
+  // Re-check when navigating away from onboarding — profile may have just been created.
+  const segs = segments as string[];
+  const inOnboarding = segs[0] === '(app)' && segs[1] === 'onboarding';
+  useEffect(() => {
+    if ((status === 'no-profile' || status === 'onboarding') && !inOnboarding && session?.user) {
+      void checkStatus();
     }
-  }, [session, segments, router, profileChecked, hasProfile]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [inOnboarding]);
+
+  useEffect(() => {
+    if (status === 'loading') return;
+
+    const inAuth = segs[0] === '(auth)';
+
+    if (status === 'unauthenticated' && !inAuth) {
+      router.replace('/(auth)/sign-in');
+    } else if ((status === 'no-profile' || status === 'onboarding') && !inOnboarding) {
+      router.replace('/(app)/onboarding');
+    } else if (status === 'complete' && (inAuth || inOnboarding)) {
+      router.replace('/(app)/');
+    }
+  }, [status, segments, router]);
 
   return null;
 }

@@ -1,5 +1,5 @@
 # generated: 2026-04-30
-# last_updated: 2026-04-30
+# last_updated: 2026-05-11
 # project: nutri-lens
 # project_key: NOKEY
 # tracking_system: file-system
@@ -64,7 +64,7 @@ development_status:
   1-4-supabase-schema-and-rls-policies: done
   1-5-shared-types-package: done
   1-6-email-and-oauth-authentication: done
-  1-7-onboarding-profile-and-goals-setup: ready-for-dev
+  1-7-onboarding-profile-and-goals-setup: done
   1-8-lgpd-consent-and-privacy: ready-for-dev
   1-9-biometric-authentication: ready-for-dev
   1-10-dashboard-goals-display-configuration: ready-for-dev
@@ -194,4 +194,3 @@ development_status:
   epic-12: in-progress
   12-1-full-data-export-csv-and-json: ready-for-dev
   epic-12-retrospective: optional
-l

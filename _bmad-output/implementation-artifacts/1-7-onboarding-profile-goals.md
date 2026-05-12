@@ -1,6 +1,6 @@
 # Story 1.7: Onboarding — Profile & Goals Setup
 
-Status: ready-for-dev
+Status: done
 
 ## Story
 
@@ -18,37 +18,37 @@ so that I can start using the app with personalized targets immediately.
 
 ## Tasks / Subtasks
 
-- [ ] Create onboarding screen group `apps/mobile/app/(app)/onboarding/` (AC: 1, 4)
-  - [ ] `_layout.tsx` — Stack navigator with progress indicator (step 1/4 → 4/4)
-  - [ ] `consent.tsx` — health data consent screen (full implementation in Story 1.8; stub here that just advances)
-  - [ ] `profile.tsx` — weight (kg), height (cm), biological sex (M/F picker), birth year, objective selector
-  - [ ] `goals.tsx` — displays auto-suggested goals with editable inputs per macro
-  - [ ] `entry-path.tsx` — two CTAs: "I have a receipt (NFC-e)" and "I want to log directly"
-- [ ] Implement auto-goal calculation (AC: 2)
-  - [ ] `apps/mobile/lib/nutrition/calculate-goals.ts` — pure function, no side effects:
+- [x] Create onboarding screen group `apps/mobile/app/(app)/onboarding/` (AC: 1, 4)
+  - [x] `_layout.tsx` — Stack navigator with progress indicator (step 1/4 → 4/4)
+  - [x] `consent.tsx` — health data consent screen (full implementation in Story 1.8; stub here that just advances)
+  - [x] `profile.tsx` — weight (kg), height (cm), biological sex (M/F picker), birth year, objective selector
+  - [x] `goals.tsx` — displays auto-suggested goals with editable inputs per macro
+  - [x] `entry-path.tsx` — two CTAs: "I have a receipt (NFC-e)" and "I want to log directly"
+- [x] Implement auto-goal calculation (AC: 2)
+  - [x] `apps/mobile/lib/nutrition/calculate-goals.ts` — pure function, no side effects:
     ```typescript
     function calculateGoals(profile: { weightKg: number; heightCm: number; biologicalSex: 'M' | 'F'; ageYears: number; objective: Objective }): UserGoals
     ```
-  - [ ] Use Mifflin-St Jeor for BMR: male = `10×w + 6.25×h - 5×a + 5`; female = `10×w + 6.25×h - 5×a - 161`
-  - [ ] Multiply by activity factor 1.55 (moderate activity) as default
-  - [ ] Protein: 1.8g/kg for muscle gain, 1.6g/kg for maintenance/loss
-  - [ ] Fat: 1.0g/kg
-  - [ ] Carbs: remaining after protein + fat calories
-- [ ] Implement NestJS profile initialization endpoint (AC: 1, 5)
-  - [ ] `POST /api/v1/users/profile` — creates `user_profiles` row + `user_goals` row
-  - [ ] DTO: `{ weightKg, heightCm, biologicalSex, birthYear, objective, goals: { dailyCalories, dailyProteinG, dailyCarbsG, dailyFatG } }`
-  - [ ] Service: inserts into `user_profiles` + `user_goals` (active_from = today)
-  - [ ] If `currentYear - birthYear < 18`: set `is_minor = true` on `user_profiles` — disables recommendations module server-side
-- [ ] Implement objective selector (AC: 2)
-  - [ ] Objectives: `'lose_weight' | 'maintain' | 'gain_muscle' | 'athletic_performance'`
-  - [ ] Add to `packages/shared/constants/nutrition.ts`
-- [ ] Implement editable goals screen (AC: 3)
-  - [ ] Pre-fill inputs with calculated values
-  - [ ] `TextInput` per macro (calories, protein, carbs, fat)
-  - [ ] Sodium and fiber: hidden by default, expandable "Add optional macros" section
-  - [ ] Validate: all required macros must be > 0
-- [ ] On onboarding complete: navigate to `/(app)/` (dashboard) (AC: 4)
-  - [ ] Mark onboarding complete on `user_profiles` (add `onboarding_completed_at timestamptz` column to migration)
+  - [x] Use Mifflin-St Jeor for BMR: male = `10×w + 6.25×h - 5×a + 5`; female = `10×w + 6.25×h - 5×a - 161`
+  - [x] Multiply by activity factor 1.55 (moderate activity) as default
+  - [x] Protein: 1.8g/kg for muscle gain, 1.6g/kg for maintenance/loss
+  - [x] Fat: 1.0g/kg
+  - [x] Carbs: remaining after protein + fat calories
+- [x] Implement NestJS profile initialization endpoint (AC: 1, 5)
+  - [x] `POST /api/v1/users/profile` — creates `user_profiles` row + `user_goals` row
+  - [x] DTO: `{ weightKg, heightCm, biologicalSex, birthYear, objective, goals: { dailyCalories, dailyProteinG, dailyCarbsG, dailyFatG } }`
+  - [x] Service: inserts into `user_profiles` + `user_goals` (active_from = today)
+  - [x] If `currentYear - birthYear < 18`: set `is_minor = true` on `user_profiles` — disables recommendations module server-side
+- [x] Implement objective selector (AC: 2)
+  - [x] Objectives: `'lose_weight' | 'maintain' | 'gain_muscle' | 'athletic_performance'`
+  - [x] Add to `packages/shared/constants/nutrition.ts`
+- [x] Implement editable goals screen (AC: 3)
+  - [x] Pre-fill inputs with calculated values
+  - [x] `TextInput` per macro (calories, protein, carbs, fat)
+  - [x] Sodium and fiber: hidden by default, expandable "Add optional macros" section
+  - [x] Validate: all required macros must be > 0
+- [x] On onboarding complete: navigate to `/(app)/` (dashboard) (AC: 4)
+  - [x] Mark onboarding complete on `user_profiles` (add `onboarding_completed_at timestamptz` column to migration)
 
 ## Dev Notes
 
@@ -104,10 +104,40 @@ apps/api/src/users/    # New module (not in scaffold — add in this story)
 
 ### Agent Model Used
 
-_to be filled by dev agent_
+claude-sonnet-4-6
 
 ### Debug Log References
 
+- Auth test suite (auth.controller.spec.ts) failures are pre-existing and unrelated to this story (SUPABASE_URL env var issue in AuthGuard constructor, identified in S491)
+
 ### Completion Notes List
 
+- Implemented full onboarding flow: consent stub → profile form → auto-suggested goals → entry-path
+- `calculateGoals` uses Mifflin-St Jeor BMR × 1.55 activity factor; 1.8g/kg protein for gain_muscle/athletic_performance, 1.6g/kg otherwise; 1.0g/kg fat; carbs from remaining calories
+- API endpoint `POST /api/v1/users/profile` creates user_profiles + user_goals rows atomically; sets `is_minor=true` and `onboarding_completed_at` server-side
+- Onboarding guard in `(app)/_layout.tsx` queries `user_profiles.onboarding_completed_at` on session load; redirects to consent if null or row missing
+- 58 mobile tests passing, 14 API users tests passing
+
 ### File List
+
+- apps/mobile/app/(app)/_layout.tsx
+- apps/mobile/app/(app)/onboarding/_layout.tsx
+- apps/mobile/app/(app)/onboarding/index.tsx
+- apps/mobile/app/(app)/onboarding/consent.tsx
+- apps/mobile/app/(app)/onboarding/profile.tsx
+- apps/mobile/app/(app)/onboarding/goals.tsx
+- apps/mobile/app/(app)/onboarding/entry-path.tsx
+- apps/mobile/lib/nutrition/calculate-goals.ts
+- apps/mobile/lib/nutrition/__tests__/calculate-goals.test.ts
+- apps/mobile/__tests__/app/app-layout.test.tsx
+- apps/api/src/users/users.module.ts
+- apps/api/src/users/users.controller.ts
+- apps/api/src/users/users.service.ts
+- apps/api/src/users/users.controller.spec.ts
+- apps/api/src/users/users.service.spec.ts
+- apps/api/src/users/dto/create-profile.dto.ts
+- apps/api/src/app.module.ts
+- packages/shared/src/constants/nutrition.ts
+- packages/shared/src/constants/index.ts
+- packages/shared/src/types/database.types.ts
+- supabase/migrations/002_onboarding.sql
