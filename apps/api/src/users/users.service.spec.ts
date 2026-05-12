@@ -1,7 +1,7 @@
 import { Test, TestingModule } from '@nestjs/testing';
 import { UsersService } from './users.service';
 import { SupabaseService } from '../common/supabase/supabase.service';
-import { ConflictException, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import type { CreateProfileDto } from './dto/create-profile.dto';
 import { ConfigService } from '@nestjs/config';
 
@@ -172,7 +172,7 @@ describe('UsersService', () => {
       expect(result).toEqual({ ok: true });
     });
 
-    it('throws InternalServerErrorException when profile does not exist', async () => {
+    it('throws NotFoundException when profile does not exist', async () => {
       mockSelect.mockResolvedValueOnce({ data: [], error: null });
       mockSingle.mockResolvedValue({ data: null, error: null });
       const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle });
@@ -182,7 +182,21 @@ describe('UsersService', () => {
         .mockReturnValueOnce({ select: mockSelect2 });
 
       await expect(service.recordConsent('user-id', 'v1.0-2026')).rejects.toThrow(
-        InternalServerErrorException,
+        NotFoundException,
+      );
+    });
+
+    it('throws NotFoundException when secondary query returns an error', async () => {
+      mockSelect.mockResolvedValueOnce({ data: [], error: null });
+      mockSingle.mockResolvedValue({ data: null, error: { message: 'db error' } });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom
+        .mockReturnValueOnce({ update: mockUpdate })
+        .mockReturnValueOnce({ select: mockSelect2 });
+
+      await expect(service.recordConsent('user-id', 'v1.0-2026')).rejects.toThrow(
+        NotFoundException,
       );
     });
 
@@ -196,26 +210,46 @@ describe('UsersService', () => {
   });
 
   describe('recordConsentRefusal', () => {
-    it('updates consent_refused_at on user_profiles', async () => {
-      // Chain: from().update().eq() → resolved directly (no .is() / .select())
-      const mockEqDirect = jest.fn().mockResolvedValue({ error: null });
-      const mockUpdateDirect = jest.fn().mockReturnValue({ eq: mockEqDirect });
-      mockFrom.mockReturnValueOnce({ update: mockUpdateDirect });
+    it('updates consent_refused_at and clears consent_granted_at, only when not previously refused', async () => {
+      // Chain: from().update().eq().is().select() → { data: [...], error: null }
+      const mockSelectRefusal = jest.fn().mockResolvedValue({ data: [{ id: 'user-id' }], error: null });
+      const mockIsRefusal = jest.fn().mockReturnValue({ select: mockSelectRefusal });
+      const mockEqRefusal = jest.fn().mockReturnValue({ is: mockIsRefusal });
+      const mockUpdateRefusal = jest.fn().mockReturnValue({ eq: mockEqRefusal });
+      mockFrom.mockReturnValueOnce({ update: mockUpdateRefusal });
 
       const result = await service.recordConsentRefusal('user-id');
 
       expect(mockFrom).toHaveBeenCalledWith('user_profiles');
-      expect(mockUpdateDirect).toHaveBeenCalledWith(
-        expect.objectContaining({ consent_refused_at: expect.any(String) }),
+      expect(mockUpdateRefusal).toHaveBeenCalledWith(
+        expect.objectContaining({
+          consent_refused_at: expect.any(String),
+          consent_granted_at: null,
+          consent_version: null,
+        }),
       );
-      expect(mockEqDirect).toHaveBeenCalledWith('id', 'user-id');
+      expect(mockEqRefusal).toHaveBeenCalledWith('id', 'user-id');
+      expect(mockIsRefusal).toHaveBeenCalledWith('consent_refused_at', null);
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('returns ok silently when no profile row exists (best-effort, zero rows)', async () => {
+      const mockSelectRefusal = jest.fn().mockResolvedValue({ data: [], error: null });
+      const mockIsRefusal = jest.fn().mockReturnValue({ select: mockSelectRefusal });
+      const mockEqRefusal = jest.fn().mockReturnValue({ is: mockIsRefusal });
+      const mockUpdateRefusal = jest.fn().mockReturnValue({ eq: mockEqRefusal });
+      mockFrom.mockReturnValueOnce({ update: mockUpdateRefusal });
+
+      const result = await service.recordConsentRefusal('user-id');
       expect(result).toEqual({ ok: true });
     });
 
     it('throws InternalServerErrorException on DB error', async () => {
-      const mockEqDirect = jest.fn().mockResolvedValue({ error: { message: 'db error' } });
-      const mockUpdateDirect = jest.fn().mockReturnValue({ eq: mockEqDirect });
-      mockFrom.mockReturnValueOnce({ update: mockUpdateDirect });
+      const mockSelectRefusal = jest.fn().mockResolvedValue({ data: null, error: { message: 'db error' } });
+      const mockIsRefusal = jest.fn().mockReturnValue({ select: mockSelectRefusal });
+      const mockEqRefusal = jest.fn().mockReturnValue({ is: mockIsRefusal });
+      const mockUpdateRefusal = jest.fn().mockReturnValue({ eq: mockEqRefusal });
+      mockFrom.mockReturnValueOnce({ update: mockUpdateRefusal });
 
       await expect(service.recordConsentRefusal('user-id')).rejects.toThrow(
         InternalServerErrorException,

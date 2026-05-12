@@ -1,4 +1,4 @@
-import { ConflictException, Injectable, InternalServerErrorException } from '@nestjs/common';
+import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { SupabaseService } from '../common/supabase/supabase.service';
 import type { CreateProfileDto } from './dto/create-profile.dto';
 
@@ -65,14 +65,14 @@ export class UsersService {
     if (!data || data.length === 0) {
       // Either profile does not exist yet, or consent was already recorded (idempotent)
       // Re-query to distinguish the two cases
-      const { data: existing } = await this.supabase.client
+      const { data: existing, error: existingError } = await this.supabase.client
         .from('user_profiles')
         .select('id, consent_granted_at')
         .eq('id', userId)
         .single();
 
-      if (!existing) {
-        throw new InternalServerErrorException('User profile not found — complete profile setup before granting consent');
+      if (existingError || !existing) {
+        throw new NotFoundException('User profile not found — complete profile setup before granting consent');
       }
       // consent_granted_at already set — idempotent, return ok
     }
@@ -81,14 +81,27 @@ export class UsersService {
   }
 
   async recordConsentRefusal(userId: string): Promise<{ ok: true }> {
-    const { error } = await this.supabase.client
+    // Clears consent_granted_at to ensure the record unambiguously reflects refusal (F-4).
+    // Guard .is('consent_refused_at', null) ensures only the first refusal timestamp is recorded (F-8).
+    // If no profile row exists yet (user refused during onboarding before profile creation),
+    // the UPDATE matches zero rows — this is acceptable; the refusal is best-effort (F-3).
+    const { data, error } = await this.supabase.client
       .from('user_profiles')
-      .update({ consent_refused_at: new Date().toISOString() })
-      .eq('id', userId);
+      .update({
+        consent_refused_at: new Date().toISOString(),
+        consent_granted_at: null,
+        consent_version: null,
+      })
+      .eq('id', userId)
+      .is('consent_refused_at', null)
+      .select('id');
 
     if (error) {
       throw new InternalServerErrorException('Failed to record consent refusal');
     }
+
+    // Zero rows: profile not yet created or refusal already recorded — both are acceptable.
+    void data;
 
     return { ok: true };
   }

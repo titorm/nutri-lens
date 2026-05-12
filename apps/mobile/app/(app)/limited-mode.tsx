@@ -9,7 +9,7 @@ export default function LimitedModeScreen() {
   const router = useRouter();
 
   function handleGrantConsent() {
-    router.replace('/(app)/onboarding/consent');
+    router.push('/(app)/onboarding/consent');
   }
 
   return (
@@ -55,6 +55,12 @@ export default function LimitedModeScreen() {
             testID="limited-mode-grant-consent"
             label="Habilitar rastreamento"
             onPress={handleGrantConsent}
+          />
+          <Button
+            testID="limited-mode-maybe-later"
+            label="Talvez mais tarde"
+            variant="ghost"
+            onPress={() => {}}
           />
         </View>
       </SafeAreaView>

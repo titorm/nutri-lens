@@ -6,6 +6,13 @@
 - `consentVersion` hardcoded em 3 lugares (mobile, SQL DEFAULT, privacy-policy header) sem fonte única de verdade — aceitável para v1, mas ao incrementar versão é necessário atualizar os 3 pontos sincronizados.
 - Token Supabase pode estar expirado ao pressionar "Concordo" em dispositivos lentos — erro genérico exibido em vez de prompt de re-autenticação. Risco baixo na prática; endereçar com `supabase.auth.getSession()` antes do fetch em futura iteração.
 
+## Deferred from: code review of 1-8-lgpd-consent-privacy Round 2 (2026-05-12)
+
+- **F-2**: Zombie auth user quando `admin.deleteUser` falha após RPC bem-sucedido — estratégia retry-only documentada no service. Solução adequada exige dead-letter queue ou flag admin para reprocessamento. Risco baixo v1.
+- **F-10**: `consentVersion` sem fonte única mobile/API — ao incrementar versão requer deploy coordenado. API aceita versões no allowlist; mobile deve ser atualizado antes do API deprecar a versão antiga. Já registrado em Round 1.
+- **F-13**: Privacy policy sem entry point para usuário não autenticado pré-cadastro (link ausente no sign-in screen) — escopo de UX, endereçar em Story 1.9+ ou iteração de UI do fluxo de auth.
+- **F-17**: Double-tap em `handleConsent` antes do `setLoading` flushar — race condition rara em dispositivos lentos; solução via `useRef` guard. Impacto: segunda requisição de consent idempotente no servidor (sem dano). Risco baixo v1.
+
 ## Deferred from: code review of 1-1-monorepo-initialization (2026-05-05)
 
 - `assets/icon.png` e diretório `assets/` inexistentes em `apps/mobile/app.json` — esperado em scaffold placeholder, resolver antes do primeiro build EAS.

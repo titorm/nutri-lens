@@ -45,13 +45,20 @@ export default function DeleteAccountScreen() {
         setError('Não foi possível deletar sua conta. Tente novamente.');
         return;
       }
-
-      await signOut();
-      router.replace('/(auth)/sign-in');
     } catch {
       setStep('type-delete');
       setError('Erro de conexão. Verifique sua internet e tente novamente.');
+      return;
     }
+
+    // signOut and navigation run unconditionally after successful deletion,
+    // regardless of any signOut error (account is already gone server-side).
+    try {
+      await signOut();
+    } catch {
+      // best-effort: proceed to sign-in even if local session cleanup fails
+    }
+    router.replace('/(auth)/sign-in');
   }
 
   if (step === 'confirm-intent') {
@@ -130,7 +137,7 @@ export default function DeleteAccountScreen() {
             setDeleteInput(text);
             setError('');
           }}
-          autoCapitalize="characters"
+          autoCapitalize="none"
           autoCorrect={false}
           editable={step === 'type-delete'}
         />

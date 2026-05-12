@@ -8,23 +8,18 @@ ALTER TABLE user_profiles
   ADD COLUMN IF NOT EXISTS consent_version text,
   ADD COLUMN IF NOT EXISTS consent_refused_at timestamptz;
 
--- Backfill: only rows that already have a consent timestamp get the version tag.
--- Rows without consent_granted_at remain NULL (never consented under this mechanism).
-UPDATE user_profiles
-  SET consent_version = 'v1.0-2026'
-  WHERE consent_granted_at IS NOT NULL AND consent_version IS NULL;
+-- Backfill: intentionally omitted. consent_granted_at is brand-new in this migration,
+-- so all existing rows have NULL — the WHERE clause would never match. No-op removed.
 
 -- Atomic account deletion — cascade order matters (FK children before parents).
 -- SECURITY DEFINER runs as function owner; search_path is locked to prevent
--- search-path hijacking. auth.uid() check ensures callers can only delete
--- their own account even if the RPC is called directly via PostgREST.
+-- search-path hijacking.
+-- NOTE: auth.uid() guard is intentionally absent here. This function is called
+-- exclusively from the NestJS backend via the service-role key, where auth.uid()
+-- returns NULL. Authorization is enforced at the API layer (AuthGuard + JWT claim).
 CREATE OR REPLACE FUNCTION delete_user_account(target_user_id uuid)
 RETURNS void AS $$
 BEGIN
-  IF auth.uid() IS DISTINCT FROM target_user_id THEN
-    RAISE EXCEPTION 'forbidden: caller may only delete their own account';
-  END IF;
-
   DELETE FROM recipe_items ri
     USING recipes r
     WHERE ri.recipe_id = r.id AND r.user_id = target_user_id;

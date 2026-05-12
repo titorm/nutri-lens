@@ -190,7 +190,7 @@ export default function ConsentScreen() {
             />
             <Button
               testID="exit-app-button"
-              label="Sair do app"
+              label="Cancelar e voltar ao início"
               variant="ghost"
               onPress={handleExitApp}
             />

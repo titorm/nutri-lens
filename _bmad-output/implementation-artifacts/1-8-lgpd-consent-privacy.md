@@ -63,6 +63,24 @@ so that I have full control over my sensitive data as required by LGPD.
 - [x] [Review][Defer] `consentVersion` hardcoded in 3 places — no single source of truth across mobile/SQL/docs — deferred, acceptable for v1
 - [x] [Review][Defer] Stale `session.access_token` on slow devices — generic error shown instead of re-auth prompt — deferred, low risk in practice
 
+### Review Findings (Round 2)
+
+- [x] [Review][Decision] F-4: `recordConsentRefusal` não limpa `consent_granted_at` — fixed: `recordConsentRefusal` agora nulifica `consent_granted_at` e `consent_version` ao registrar recusa `apps/api/src/users/users.service.ts`
+- [x] [Review][Decision] F-7: `handleExitApp` navega para `/(auth)/sign-in` em vez de fechar o app — fixed: botão renomeado para "Cancelar e voltar ao início", comportamento documentado `apps/mobile/app/(app)/onboarding/consent.tsx`
+- [x] [Review][Patch] F-1: `delete_user_account` RPC usa `auth.uid()` que retorna NULL quando chamada via service-role key — fixed: guarda `auth.uid()` removida da SQL; autorização delegada ao `AuthGuard` na camada API `supabase/migrations/004_consent_and_deletion.sql`
+- [x] [Review][Patch] F-3: `recordConsentRefusal` silent no-op quando perfil não existe — fixed: adicionado `.select('id')` na chain; zero rows é tratado como best-effort aceitável com comentário explicativo `apps/api/src/users/users.service.ts`
+- [x] [Review][Patch] F-5: `recordConsent` descarta `error` da segunda query — fixed: `existingError` agora destructurado e verificado; dispara `NotFoundException` em caso de erro ou dado ausente `apps/api/src/users/users.service.ts:68`
+- [x] [Review][Patch] F-6: `limited-mode.tsx` botão "Talvez mais tarde" navega para consent screen — fixed: botão "Talvez mais tarde" agora é no-op (`onPress={() => {}}`), mantendo usuário na tela `apps/mobile/app/(app)/limited-mode.tsx`
+- [x] [Review][Patch] F-8: `recordConsentRefusal` sem `.is('consent_refused_at', null)` — fixed: adicionado `.is('consent_refused_at', null)` para registrar apenas a primeira recusa `apps/api/src/users/users.service.ts`
+- [x] [Review][Patch] F-9: `signOut()` dentro do `try` em `deleteAccount` — fixed: `signOut` e navegação movidos para fora do `try`, executam incondicionalmente após `res.ok` `apps/mobile/app/(app)/settings/delete-account.tsx`
+- [x] [Review][Patch] F-11: Backfill da migration é no-op — fixed: comentário corrigido, UPDATE de backfill removido com explicação `supabase/migrations/004_consent_and_deletion.sql`
+- [x] [Review][Patch] F-12: `recordConsent` lança `InternalServerErrorException` (HTTP 500) para condição de negócio — fixed: alterado para `NotFoundException` (404) `apps/api/src/users/users.service.ts`
+- [x] [Review][Patch] F-14: `autoCapitalize="characters"` no campo DELETE enfraquece guard case-sensitive — fixed: alterado para `autoCapitalize="none"` `apps/mobile/app/(app)/settings/delete-account.tsx`
+- [x] [Review][Defer] F-2: Zombie auth user quando `admin.deleteUser` falha após RPC bem-sucedido — estratégia retry-only documentada, risco baixo no v1, tratamento adequado exige dead-letter queue `apps/api/src/users/users.service.ts:66` — deferred, documentado, v1 aceitável
+- [x] [Review][Defer] F-10: `consentVersion` sem fonte única mobile/API — quebra em versão futura sem deploy coordenado — deferred, já registrado como defer em Round 1
+- [x] [Review][Defer] F-13: Privacy policy sem entry point para usuário não autenticado pré-cadastro (link no sign-in screen ausente) — deferred, escopo de UX para Story 1.9+
+- [x] [Review][Defer] F-17: Double-tap `handleConsent` antes do `setLoading` flushar — race condition rara, impacto baixo, solução via ref-guard é melhoria futura — deferred, low risk v1
+
 ## Dev Notes
 
 - **LGPD compliance (Lei 13.709/2018):** The consent must be:
