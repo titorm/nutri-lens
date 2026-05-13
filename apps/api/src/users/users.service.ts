@@ -1,6 +1,7 @@
 import { ConflictException, Injectable, InternalServerErrorException, NotFoundException } from '@nestjs/common';
 import { SupabaseService } from '../common/supabase/supabase.service';
 import type { CreateProfileDto } from './dto/create-profile.dto';
+import type { UpdateProfileDto } from './dto/update-profile.dto';
 
 interface CreateProfileResult {
   profileId: string;
@@ -102,6 +103,21 @@ export class UsersService {
 
     // Zero rows: profile not yet created or refusal already recorded — both are acceptable.
     void data;
+
+    return { ok: true };
+  }
+
+  async updateProfile(userId: string, dto: UpdateProfileDto): Promise<{ ok: true }> {
+    const { error } = await this.supabase.client
+      .from('user_profiles')
+      .update({
+        ...(dto.biometricEnabled !== undefined && { biometric_enabled: dto.biometricEnabled }),
+      })
+      .eq('id', userId);
+
+    if (error) {
+      throw new InternalServerErrorException('Failed to update user profile');
+    }
 
     return { ok: true };
   }

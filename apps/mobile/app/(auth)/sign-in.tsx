@@ -7,6 +7,7 @@ import { BlurCard } from '@/components/ui/BlurCard';
 import { Button } from '@/components/ui/Button';
 import { signInWithEmail, signInWithGoogle, checkUserProfileExists } from '@/lib/supabase/auth';
 import { authSignInSchema } from '@/lib/supabase/auth-schemas';
+import { fetchAndStoreKeyEnvelope } from '@/lib/crypto/key-store';
 
 export default function SignInScreen() {
   const router = useRouter();
@@ -44,6 +45,8 @@ export default function SignInScreen() {
         return;
       }
       if (session) {
+        // AC4: fetch key envelope from server on new device login (V1 stub — returns null)
+        await fetchAndStoreKeyEnvelope(session.user.id, session.access_token);
         const hasProfile = await checkUserProfileExists(session.user.id);
         router.replace(hasProfile ? '/(app)/' : '/(app)/onboarding');
       }

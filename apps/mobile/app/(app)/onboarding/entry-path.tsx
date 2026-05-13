@@ -34,6 +34,20 @@ export default function EntryPathScreen() {
             />
           </View>
         </BlurCard>
+
+        <BlurCard>
+          <View className="gap-2">
+            <Text className="text-white/70 text-sm text-center">
+              Quer usar Face ID ou Touch ID para desbloquear o app?
+            </Text>
+            <Button
+              testID="biometric-setup-onboarding-btn"
+              label="Configurar biometria"
+              variant="ghost"
+              onPress={() => router.push('/(app)/settings/biometric-setup')}
+            />
+          </View>
+        </BlurCard>
       </SafeAreaView>
     </View>
   );

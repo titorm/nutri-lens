@@ -1,8 +1,9 @@
-import { Controller, Post, Delete, Body, Req, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Post, Patch, Delete, Body, Req, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthGuard } from '../common/guards/auth.guard';
 import { UsersService } from './users.service';
 import type { CreateProfileDto } from './dto/create-profile.dto';
 import { RecordConsentDto } from './dto/record-consent.dto';
+import type { UpdateProfileDto } from './dto/update-profile.dto';
 
 interface AuthenticatedRequest {
   user: { user_id: string };
@@ -20,6 +21,24 @@ export class UsersController {
     @Body() dto: CreateProfileDto,
   ) {
     return this.usersService.createProfile(req.user.user_id, dto);
+  }
+
+  @Patch('profile')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  updateProfile(
+    @Req() req: AuthenticatedRequest,
+    @Body() dto: UpdateProfileDto,
+  ) {
+    return this.usersService.updateProfile(req.user.user_id, dto);
+  }
+
+  // V1 stub: professional E2EE key exchange is V2 (Epic 10). Returns null for all consumer users.
+  @Post('key-envelope')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  getKeyEnvelope(): { envelope: null } {
+    return { envelope: null };
   }
 
   @Post('consent')

@@ -1,5 +1,11 @@
 # Deferred Work
 
+## Deferred from: code review of 1-9-biometric-authentication (2026-05-13)
+
+- RLS ownership check em `PATCH /profile` — validação de propriedade depende apenas do RLS do Supabase definido na Story 1.4; pré-existente, não introduzido por esta story.
+- Mock `expo-local-authentication` não cobre campo `error` de `authenticateAsync` (`'lockout'`, `'user_cancel'`, etc.) — cobertura incremental; comportamento funcional correto, não impacta produção.
+- `LOCK_TIMEOUT_MS = 5 * 60 * 1000` hardcoded — intencional conforme Dev Notes; futura configurabilidade é concern do V2/Epic 10.
+
 ## Deferred from: code review of 1-8-lgpd-consent-privacy (2026-05-12)
 
 - `nutritional_tables.contributed_by` FK para `auth.users` sem `ON DELETE SET NULL` — linha permanece com referência dangling após deleção da conta. Adicionar `ON DELETE SET NULL` na migration que cria a coluna.

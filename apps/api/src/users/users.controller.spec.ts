@@ -11,6 +11,7 @@ const mockUsersService = {
   recordConsent: jest.fn(),
   recordConsentRefusal: jest.fn(),
   deleteAccount: jest.fn(),
+  updateProfile: jest.fn(),
 };
 
 describe('UsersController', () => {
@@ -95,6 +96,23 @@ describe('UsersController', () => {
 
       expect(mockUsersService.recordConsentRefusal).toHaveBeenCalledWith('user-id');
       expect(result).toEqual({ ok: true });
+    });
+  });
+
+  describe('PATCH /profile', () => {
+    it('updates biometric_enabled and returns ok', async () => {
+      mockUsersService.updateProfile.mockResolvedValue({ ok: true });
+      const req = { user: { user_id: 'user-id' } };
+      const result = await controller.updateProfile(req as never, { biometricEnabled: true });
+      expect(mockUsersService.updateProfile).toHaveBeenCalledWith('user-id', { biometricEnabled: true });
+      expect(result).toEqual({ ok: true });
+    });
+  });
+
+  describe('POST /key-envelope', () => {
+    it('returns envelope null for V1 stub', () => {
+      const result = controller.getKeyEnvelope();
+      expect(result).toEqual({ envelope: null });
     });
   });
 

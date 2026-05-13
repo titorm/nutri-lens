@@ -295,6 +295,7 @@ export type Database = {
       }
       user_profiles: {
         Row: {
+          biometric_enabled: boolean | null
           biological_sex: string | null
           birth_year: number | null
           consent_granted_at: string | null
@@ -310,6 +311,7 @@ export type Database = {
           weight_kg: number | null
         }
         Insert: {
+          biometric_enabled?: boolean | null
           biological_sex?: string | null
           birth_year?: number | null
           consent_granted_at?: string | null
@@ -325,6 +327,7 @@ export type Database = {
           weight_kg?: number | null
         }
         Update: {
+          biometric_enabled?: boolean | null
           biological_sex?: string | null
           birth_year?: number | null
           consent_granted_at?: string | null

@@ -281,4 +281,29 @@ describe('UsersService', () => {
       await expect(service.deleteAccount('user-id')).rejects.toThrow(InternalServerErrorException);
     });
   });
+
+  describe('updateProfile', () => {
+    it('updates biometric_enabled and returns ok', async () => {
+      const mockEq2 = jest.fn().mockResolvedValue({ error: null });
+      const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ update: mockUpdate2 });
+
+      const result = await service.updateProfile('user-id', { biometricEnabled: true });
+
+      expect(mockFrom).toHaveBeenCalledWith('user_profiles');
+      expect(mockUpdate2).toHaveBeenCalledWith({ biometric_enabled: true });
+      expect(mockEq2).toHaveBeenCalledWith('id', 'user-id');
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('throws InternalServerErrorException on DB error', async () => {
+      const mockEq2 = jest.fn().mockResolvedValue({ error: { message: 'db error' } });
+      const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ update: mockUpdate2 });
+
+      await expect(service.updateProfile('user-id', { biometricEnabled: true })).rejects.toThrow(
+        InternalServerErrorException,
+      );
+    });
+  });
 });

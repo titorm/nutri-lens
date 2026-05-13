@@ -22,7 +22,8 @@
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/$1",
       "^expo-blur$": "<rootDir>/__mocks__/expo-blur.js",
-      "^expo-web-browser$": "<rootDir>/__mocks__/expo-web-browser.js"
+      "^expo-web-browser$": "<rootDir>/__mocks__/expo-web-browser.js",
+      "^expo-local-authentication$": "<rootDir>/__mocks__/expo-local-authentication.js"
     }
   },
   "dependencies": {
@@ -33,6 +34,7 @@
     "expo-blur": "~14.0.0",
     "expo-constants": "~17.0.0",
     "expo-linking": "~7.0.0",
+    "expo-local-authentication": "^55.0.14",
     "expo-router": "~4.0.0",
     "expo-secure-store": "^55.0.13",
     "expo-web-browser": "^55.0.15",

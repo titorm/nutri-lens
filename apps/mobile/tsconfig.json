@@ -6,7 +6,8 @@
     "strictNullChecks": true,
     "paths": {
       "@/*": ["./*"],
-      "@nutri-lens/shared": ["../../packages/shared/src/index"]
+      "@nutri-lens/shared": ["../../packages/shared/src/index"],
+      "@nutri-lens/shared/*": ["../../packages/shared/src/*"]
     }
   },
   "references": [
