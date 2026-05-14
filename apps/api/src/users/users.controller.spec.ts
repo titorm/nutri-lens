@@ -12,6 +12,7 @@ const mockUsersService = {
   recordConsentRefusal: jest.fn(),
   deleteAccount: jest.fn(),
   updateProfile: jest.fn(),
+  getProfile: jest.fn(),
 };
 
 describe('UsersController', () => {
@@ -74,6 +75,24 @@ describe('UsersController', () => {
     });
   });
 
+  describe('GET /profile', () => {
+    it('returns user profile with macroVisibility', async () => {
+      const profile = {
+        id: 'user-id',
+        plan: 'free',
+        createdAt: '2026-05-01T00:00:00Z',
+        macroVisibility: { calories: true, protein: true, carbs: true, fat: true, sodium: false, fiber: false },
+      };
+      mockUsersService.getProfile.mockResolvedValue(profile);
+
+      const req = { user: { user_id: 'user-id' } };
+      const result = await controller.getProfile(req as never);
+
+      expect(mockUsersService.getProfile).toHaveBeenCalledWith('user-id');
+      expect(result).toEqual(profile);
+    });
+  });
+
   describe('POST /consent', () => {
     it('records consent and returns success', async () => {
       const dto: RecordConsentDto = { consentVersion: 'v1.0-2026' };
@@ -105,6 +124,15 @@ describe('UsersController', () => {
       const req = { user: { user_id: 'user-id' } };
       const result = await controller.updateProfile(req as never, { biometricEnabled: true });
       expect(mockUsersService.updateProfile).toHaveBeenCalledWith('user-id', { biometricEnabled: true });
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('updates macroVisibility and returns ok', async () => {
+      mockUsersService.updateProfile.mockResolvedValue({ ok: true });
+      const req = { user: { user_id: 'user-id' } };
+      const macroVisibility = { calories: true, protein: false, carbs: true, fat: false, sodium: false, fiber: false };
+      const result = await controller.updateProfile(req as never, { macroVisibility });
+      expect(mockUsersService.updateProfile).toHaveBeenCalledWith('user-id', { macroVisibility });
       expect(result).toEqual({ ok: true });
     });
   });

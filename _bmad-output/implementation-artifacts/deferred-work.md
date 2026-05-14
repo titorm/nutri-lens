@@ -1,5 +1,15 @@
 # Deferred Work
 
+## Deferred from: code review of 1-10-dashboard-goals-display Round 3 (2026-05-14)
+
+- **R3-F3**: Merge com `DEFAULT_MACRO_VISIBILITY` em vez de estado atual do DB em `updateProfile` — partial update `{ calories: false }` resulta em defaults para campos omitidos em vez de preservar valores existentes no DB. Semântica intencional v1 (simplifica o fluxo de settings). Corrigir em Epic 3 se clientes mobile evoluírem para partial updates granulares.
+- **R3-F4**: `UserProfile.macroVisibility` opcional no tipo compartilhado mas `getProfile` sempre retorna o campo — tension entre resilience de API evolution e precisão de tipo. Documentar intenção ou tornar required quando migration for aplicada em todos os ambientes.
+
+## Deferred from: code review of 1-10-dashboard-goals-display Round 2 (2026-05-14)
+
+- **R2-F4**: `DEFAULT_MACRO_VISIBILITY` duplicado em 3 arquivos (`users.service.ts`, `macro-display.tsx`, `index.tsx`) — risco de inconsistência se defaults mudarem. Refactor: exportar de `@nutri-lens/shared` em Epic 3 quando dashboard receber dados reais.
+- **R2-F5**: Resposta 401 silenciosa nos fetches de profile (dashboard e macro-display) — pre-existing pattern em toda a app. Requer infraestrutura global de token-refresh; endereçar em Epic 6 (observabilidade) ou Epic 3 com React Query + retry.
+
 ## Deferred from: code review of 1-9-biometric-authentication (2026-05-13)
 
 - RLS ownership check em `PATCH /profile` — validação de propriedade depende apenas do RLS do Supabase definido na Story 1.4; pré-existente, não introduzido por esta story.
@@ -37,3 +47,9 @@
 
 ## Deferred from: code review of 1-3-nestjs-api-scaffold.md (2026-05-06)
 - Interceptor de Logging [apps/api/src/common/interceptors/logging.interceptor.ts]: O interceptor atual é apenas um passthrough. A implementação completa do logging estruturado está planejada para a Story 6.1.
+
+## Deferred from: code review of 1-10-dashboard-goals-display (2026-05-13)
+
+- F5 — `updateProfile` sem row-count check: não verifica se `.update().eq('id')` afetou alguma linha. RLS protege na prática (`id = auth.uid()`). Padrão pré-existente no projeto; ETag/row-version é roadmap V2.
+- F14 — Token JWT expirado silencioso no dashboard: `fetch` com token expirado retorna 401, capturado pelo `catch` silencioso, usuário vê defaults sem feedback. Requer infraestrutura de token-refresh (Supabase `onAuthStateChange` + interceptor). Padrão pré-existente em toda a app mobile.
+- F16 — Concurrent writes last-write-wins: `PATCH /profile` sem ETag ou `updated_at` check não detecta conflitos de edição simultânea em dois devices. Requer optimistic concurrency token — out of scope V1, roadmap V2.

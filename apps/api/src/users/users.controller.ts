@@ -1,4 +1,4 @@
-import { Controller, Post, Patch, Delete, Body, Req, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
+import { Controller, Get, Post, Patch, Delete, Body, Req, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { AuthGuard } from '../common/guards/auth.guard';
 import { UsersService } from './users.service';
 import type { CreateProfileDto } from './dto/create-profile.dto';
@@ -21,6 +21,15 @@ export class UsersController {
     @Body() dto: CreateProfileDto,
   ) {
     return this.usersService.createProfile(req.user.user_id, dto);
+  }
+
+  @Get('profile')
+  @UseGuards(AuthGuard)
+  @HttpCode(HttpStatus.OK)
+  getProfile(
+    @Req() req: AuthenticatedRequest,
+  ) {
+    return this.usersService.getProfile(req.user.user_id);
   }
 
   @Patch('profile')

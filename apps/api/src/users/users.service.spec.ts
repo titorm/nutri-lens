@@ -296,6 +296,55 @@ describe('UsersService', () => {
       expect(result).toEqual({ ok: true });
     });
 
+    it('updates macro_visibility and returns ok', async () => {
+      const mockEq2 = jest.fn().mockResolvedValue({ error: null });
+      const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ update: mockUpdate2 });
+
+      const macroVisibility = { calories: true, protein: true, carbs: false, fat: false, sodium: false, fiber: false };
+      const result = await service.updateProfile('user-id', { macroVisibility });
+
+      expect(mockUpdate2).toHaveBeenCalledWith({ macro_visibility: macroVisibility });
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('merges partial macroVisibility with defaults — missing fields use DEFAULT_MACRO_VISIBILITY', async () => {
+      const mockEq2 = jest.fn().mockResolvedValue({ error: null });
+      const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ update: mockUpdate2 });
+
+      // Partial DTO: only calories explicitly set to false
+      const result = await service.updateProfile('user-id', { macroVisibility: { calories: false } });
+
+      // Missing fields filled from DEFAULT_MACRO_VISIBILITY
+      expect(mockUpdate2).toHaveBeenCalledWith({
+        macro_visibility: {
+          calories: false,
+          protein: true,
+          carbs: true,
+          fat: true,
+          sodium: false,
+          fiber: false,
+        },
+      });
+      expect(result).toEqual({ ok: true });
+    });
+
+    it('updates both biometric_enabled and macro_visibility together', async () => {
+      const mockEq2 = jest.fn().mockResolvedValue({ error: null });
+      const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ update: mockUpdate2 });
+
+      const macroVisibility = { calories: true, protein: false, carbs: true, fat: false, sodium: false, fiber: false };
+      const result = await service.updateProfile('user-id', { biometricEnabled: false, macroVisibility });
+
+      expect(mockUpdate2).toHaveBeenCalledWith({
+        biometric_enabled: false,
+        macro_visibility: macroVisibility,
+      });
+      expect(result).toEqual({ ok: true });
+    });
+
     it('throws InternalServerErrorException on DB error', async () => {
       const mockEq2 = jest.fn().mockResolvedValue({ error: { message: 'db error' } });
       const mockUpdate2 = jest.fn().mockReturnValue({ eq: mockEq2 });
@@ -304,6 +353,88 @@ describe('UsersService', () => {
       await expect(service.updateProfile('user-id', { biometricEnabled: true })).rejects.toThrow(
         InternalServerErrorException,
       );
+    });
+  });
+
+  describe('getProfile', () => {
+    const defaultMacroVisibility = {
+      calories: true,
+      protein: true,
+      carbs: true,
+      fat: true,
+      sodium: false,
+      fiber: false,
+    };
+
+    it('returns user profile with macroVisibility', async () => {
+      const mockSingle2 = jest.fn().mockResolvedValue({
+        data: {
+          id: 'user-id',
+          weight_kg: 80,
+          height_cm: 180,
+          biological_sex: 'M',
+          birth_year: 1990,
+          plan: 'free',
+          created_at: '2026-05-01T00:00:00Z',
+          lgpd_consent_at: null,
+          macro_visibility: defaultMacroVisibility,
+        },
+        error: null,
+      });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle2 });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ select: mockSelect2 });
+
+      const result = await service.getProfile('user-id');
+
+      expect(mockFrom).toHaveBeenCalledWith('user_profiles');
+      expect(mockEq2).toHaveBeenCalledWith('id', 'user-id');
+      expect(result).toEqual(expect.objectContaining({
+        id: 'user-id',
+        macroVisibility: defaultMacroVisibility,
+      }));
+    });
+
+    it('returns default macroVisibility when column is null (legacy rows)', async () => {
+      const mockSingle2 = jest.fn().mockResolvedValue({
+        data: {
+          id: 'user-id',
+          weight_kg: null,
+          height_cm: null,
+          biological_sex: null,
+          birth_year: null,
+          plan: 'free',
+          created_at: '2026-05-01T00:00:00Z',
+          lgpd_consent_at: null,
+          macro_visibility: null,
+        },
+        error: null,
+      });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle2 });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ select: mockSelect2 });
+
+      const result = await service.getProfile('user-id');
+
+      expect(result.macroVisibility).toEqual(defaultMacroVisibility);
+    });
+
+    it('throws NotFoundException when profile does not exist', async () => {
+      const mockSingle2 = jest.fn().mockResolvedValue({ data: null, error: null });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle2 });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ select: mockSelect2 });
+
+      await expect(service.getProfile('user-id')).rejects.toThrow(NotFoundException);
+    });
+
+    it('throws InternalServerErrorException on DB error', async () => {
+      const mockSingle2 = jest.fn().mockResolvedValue({ data: null, error: { message: 'db error' } });
+      const mockEq2 = jest.fn().mockReturnValue({ single: mockSingle2 });
+      const mockSelect2 = jest.fn().mockReturnValue({ eq: mockEq2 });
+      mockFrom.mockReturnValueOnce({ select: mockSelect2 });
+
+      await expect(service.getProfile('user-id')).rejects.toThrow(InternalServerErrorException);
     });
   });
 });

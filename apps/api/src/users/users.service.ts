@@ -2,6 +2,16 @@ import { ConflictException, Injectable, InternalServerErrorException, NotFoundEx
 import { SupabaseService } from '../common/supabase/supabase.service';
 import type { CreateProfileDto } from './dto/create-profile.dto';
 import type { UpdateProfileDto } from './dto/update-profile.dto';
+import type { MacroVisibility, UserProfile } from '@nutri-lens/shared';
+
+const DEFAULT_MACRO_VISIBILITY: MacroVisibility = {
+  calories: true,
+  protein: true,
+  carbs: true,
+  fat: true,
+  sodium: false,
+  fiber: false,
+};
 
 interface CreateProfileResult {
   profileId: string;
@@ -46,6 +56,43 @@ export class UsersService {
     }
 
     return { profileId: result.profileId, goalsId: result.goalsId };
+  }
+
+  async getProfile(userId: string): Promise<UserProfile> {
+    const { data, error } = await this.supabase.client
+      .from('user_profiles')
+      .select('*')
+      .eq('id', userId)
+      .single();
+
+    if (error) {
+      if ((error as { code?: string }).code === 'PGRST116') {
+        throw new NotFoundException('User profile not found');
+      }
+      throw new InternalServerErrorException('Failed to fetch user profile');
+    }
+
+    if (!data) {
+      throw new NotFoundException('User profile not found');
+    }
+
+    const row = data as unknown as Record<string, unknown>;
+
+    const profile: Record<string, unknown> = {
+      id: row['id'] as string,
+      plan: (row['plan'] as string) ?? 'free',
+      createdAt: (row['created_at'] as string) ?? new Date().toISOString(),
+      macroVisibility: (row['macro_visibility'] as MacroVisibility | null) ?? DEFAULT_MACRO_VISIBILITY,
+    };
+
+    if (row['weight_kg'] != null) profile['weightKg'] = row['weight_kg'];
+    if (row['height_cm'] != null) profile['heightCm'] = row['height_cm'];
+    if (row['biological_sex'] != null) profile['biologicalSex'] = row['biological_sex'];
+    if (row['birth_year'] != null) profile['birthYear'] = row['birth_year'];
+    if (row['consent_granted_at'] != null) profile['consentGrantedAt'] = row['consent_granted_at'];
+    if (row['biometric_enabled'] != null) profile['biometricEnabled'] = row['biometric_enabled'];
+
+    return profile as unknown as UserProfile;
   }
 
   async recordConsent(userId: string, consentVersion: string): Promise<{ ok: true }> {
@@ -108,11 +155,27 @@ export class UsersService {
   }
 
   async updateProfile(userId: string, dto: UpdateProfileDto): Promise<{ ok: true }> {
+    type ProfilePatch = {
+      biometric_enabled?: boolean | null;
+      macro_visibility?: MacroVisibility | null;
+    };
+    const patch: ProfilePatch = {};
+
+    if (dto.biometricEnabled !== undefined) {
+      patch.biometric_enabled = dto.biometricEnabled;
+    }
+
+    if (dto.macroVisibility !== undefined) {
+      patch.macro_visibility = { ...DEFAULT_MACRO_VISIBILITY, ...dto.macroVisibility } as MacroVisibility;
+    }
+
+    if (Object.keys(patch).length === 0) {
+      return { ok: true };
+    }
+
     const { error } = await this.supabase.client
       .from('user_profiles')
-      .update({
-        ...(dto.biometricEnabled !== undefined && { biometric_enabled: dto.biometricEnabled }),
-      })
+      .update(patch)
       .eq('id', userId);
 
     if (error) {

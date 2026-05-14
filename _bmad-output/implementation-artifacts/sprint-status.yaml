@@ -67,7 +67,7 @@ development_status:
   1-7-onboarding-profile-and-goals-setup: done
   1-8-lgpd-consent-and-privacy: done
   1-9-biometric-authentication: done
-  1-10-dashboard-goals-display-configuration: ready-for-dev
+  1-10-dashboard-goals-display-configuration: done
   epic-1-retrospective: optional
 
   # ─── Epic 2: Product Discovery & Capture ───────────────────────────────────

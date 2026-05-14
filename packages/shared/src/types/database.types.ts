@@ -305,6 +305,7 @@ export type Database = {
           height_cm: number | null
           id: string
           is_minor: boolean | null
+          macro_visibility: import('./user').MacroVisibility | null
           objective: string | null
           onboarding_completed_at: string | null
           plan: string | null
@@ -321,6 +322,7 @@ export type Database = {
           height_cm?: number | null
           id: string
           is_minor?: boolean | null
+          macro_visibility?: import('./user').MacroVisibility | null
           objective?: string | null
           onboarding_completed_at?: string | null
           plan?: string | null
@@ -337,6 +339,7 @@ export type Database = {
           height_cm?: number | null
           id?: string
           is_minor?: boolean | null
+          macro_visibility?: import('./user').MacroVisibility | null
           objective?: string | null
           onboarding_completed_at?: string | null
           plan?: string | null

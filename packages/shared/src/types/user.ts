@@ -8,7 +8,8 @@ export interface UserProfile {
   birthYear?: number;
   plan: UserPlan;
   createdAt: string;
-  lgpdConsentAt?: string;
+  consentGrantedAt?: string;
+  macroVisibility?: MacroVisibility;
 }
 
 export interface UserGoals {
