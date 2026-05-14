@@ -19,9 +19,11 @@ async function bootstrap(): Promise<void> {
   
   app.setGlobalPrefix('api/v1');
 
-  app.enableCors({
-    origin: process.env.NODE_ENV === 'production' ? process.env.ALLOWED_ORIGINS?.split(',') : true,
-  });
+  const corsOrigin: true | string[] =
+    process.env.NODE_ENV === 'production'
+      ? (process.env.ALLOWED_ORIGINS?.split(',') ?? [])
+      : true;
+  app.enableCors({ origin: corsOrigin });
 
   app.useGlobalFilters(new AllExceptionsFilter());
 
