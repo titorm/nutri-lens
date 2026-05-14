@@ -5,19 +5,25 @@
     "noImplicitAny": true,
     "strictNullChecks": true,
     "paths": {
-      "@/*": ["./*"],
-      "@nutri-lens/shared": ["../../packages/shared/src/index"],
-      "@nutri-lens/shared/*": ["../../packages/shared/src/*"]
+      "@/*": [
+        "./*"
+      ],
+      "@nutri-lens/shared": [
+        "../../packages/shared/src/index"
+      ],
+      "@nutri-lens/shared/*": [
+        "../../packages/shared/src/*"
+      ]
     }
   },
   "references": [
-    { "path": "../../packages/shared" }
+    {
+      "path": "../../packages/shared"
+    }
   ],
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    ".expo/types/**/*.ts",
-    "expo-env.d.ts",
     "nativewind-env.d.ts"
   ]
 }
